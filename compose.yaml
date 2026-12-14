@@ -1,0 +1,40 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: davidleon-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-davidleon}
+      MYSQL_USER: ${MYSQL_USER:-davidleon}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-davidleon_local}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_local_change_me}
+      TZ: America/Lima
+    ports:
+      - "3306:3306"
+    volumes:
+      - davidleon_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build: .
+    container_name: davidleon-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-davidleon}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Lima
+      DB_USERNAME: ${MYSQL_USER:-davidleon}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-davidleon_local}
+      APP_ADMIN_EMAIL: ${APP_ADMIN_EMAIL:-admin@davidleon.com}
+      APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:-DavidLeon2026!}
+      PORT: 8080
+    ports:
+      - "8080:8080"
+
+volumes:
+  davidleon_mysql_data:

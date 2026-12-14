@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Conoce a David Leon y explora su portafolio de fotografía y video.">
+    <title>Sobre mí — David Leon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/site.css}"><script th:src="@{/js/site.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header(${activePage})}"></div>
+<main>
+    <section class="page-hero container about-hero">
+        <div><h1>Detrás de<br><span>la cámara.</span></h1></div>
+        <p class="page-lead">Soy David Leon. Me dedico a la fotografía, al diseño gráfico y a la edición audiovisual. Me interesa crear imágenes que conecten con las personas y cuenten algo más que lo evidente.</p>
+    </section>
+    <section class="about-story container">
+        <div class="about-portrait"><img th:src="@{/img/FotoPortada.jpg}" alt="David Leon, fotógrafo y creador audiovisual"></div>
+        <div class="about-copy"><h2>Curiosidad que<br><span>se convierte en creación.</span></h2>
+            <p>Trabajo en las oficinas de imagen institucional de una municipalidad. Mi sueño de crear videojuegos me llevó a estudiar informática. En el camino aprendí diseño, fotografía y producción y postproducción audiovisual para crear mundos divertidos y educativos.</p>
+            <p>Empecé viendo cursos e investigando por mi cuenta. Ahora estudio programación en la universidad y siento que fue la mejor elección que tomé.</p>
+            <a class="text-link" th:href="@{/contacto}">Conoce mis redes</a>
+        </div>
+    </section>
+    <section class="portfolio-section container section-space">
+        <div class="section-heading"><div><h2>Momentos que<br><span>hablan por sí solos.</span></h2></div><p class="section-aside">Una selección de retratos, eventos y escenas cotidianas. Selecciona cualquier imagen para verla en detalle.</p></div>
+        <div class="portfolio-grid">
+            <figure th:each="photo,iter : ${photos}" class="portfolio-item" th:classappend="${iter.index % 7 == 0 or iter.index % 7 == 3} ? 'portfolio-item-tall' : ''">
+                <img th:src="${photo}" th:alt="|Fotografía de portafolio ${iter.index + 1} de David Leon|" loading="lazy" data-lightbox>
+            </figure>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<dialog class="lightbox" id="lightbox"><button class="lightbox-close" type="button" aria-label="Cerrar imagen">×</button><img src="" alt="Fotografía ampliada"></dialog>
+</body>
+</html>

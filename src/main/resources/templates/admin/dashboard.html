@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panel de administración — David Leon</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Sora:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/site.css}"><script th:src="@{/js/site.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/layout :: header(${activePage})}"></div>
+<main class="dashboard-main container admin-main">
+    <div class="dashboard-topline"><div><h1>Tu agenda<span class="period">.</span></h1><p class="page-lead">Gestiona solicitudes, confirma sesiones y mantén el control de tus clientes.</p></div><form th:action="@{/logout}" method="post"><button class="button button-outline" type="submit">Cerrar sesión</button></form></div>
+    <div class="alert alert-success" th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="alert alert-error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+    <section class="stats-grid">
+        <article class="stat-card"><span>Solicitudes pendientes</span><strong th:text="${pendingCount}">0</strong></article>
+        <article class="stat-card"><span>Sesiones confirmadas</span><strong th:text="${confirmedCount}">0</strong></article>
+        <article class="stat-card"><span>Clientes registrados</span><strong th:text="${clientCount}">0</strong></article>
+        <article class="stat-card"><span>Total de solicitudes</span><strong th:text="${totalCount}">0</strong></article>
+    </section>
+    <section class="dashboard-panel admin-bookings-panel">
+        <div class="panel-heading admin-panel-heading"><div><h2>Reservas recibidas<span>.</span></h2><p>Revisa los datos y actualiza el estado de cada solicitud.</p></div></div>
+        <div class="table-scroll" th:if="${!#lists.isEmpty(bookings)}">
+            <table class="booking-table">
+                <thead><tr><th>CLIENTE</th><th>SERVICIO</th><th>FECHA / HORA</th><th>INDICACIONES</th><th>ESTADO</th><th>GESTIÓN</th></tr></thead>
+                <tbody>
+                <tr th:each="booking : ${bookings}">
+                    <td><strong th:text="${booking.client.fullName}">Nombre cliente</strong><small th:text="${booking.client.email}">correo</small><small th:if="${booking.client.phone != null}" th:text="${booking.client.phone}">teléfono</small></td>
+                    <td th:text="${booking.serviceName}">Fotografía</td>
+                    <td><strong th:text="${#temporals.format(booking.bookingDate, 'dd/MM/yyyy')}">13/12/2026</strong><small th:text="|${#temporals.format(booking.startTime, 'HH:mm')} – ${#temporals.format(booking.endTime, 'HH:mm')}|">10:00 – 11:00</small></td>
+                    <td class="notes-cell" th:text="${booking.notes != null and !booking.notes.isBlank() ? booking.notes : '—'}">—</td>
+                    <td><span class="status-pill" th:classappend="${' status-' + #strings.toLowerCase(booking.status.name())}" th:text="${booking.status.label}">Pendiente</span></td>
+                    <td>
+                        <form class="status-form" th:action="@{/admin/reservas/{id}/estado(id=${booking.id})}" method="post"><select name="status" aria-label="Cambiar estado de reserva"><option value="PENDING" th:selected="${booking.status.name() == 'PENDING'}">Pendiente</option><option value="CONFIRMED" th:selected="${booking.status.name() == 'CONFIRMED'}">Confirmada</option><option value="REJECTED" th:selected="${booking.status.name() == 'REJECTED'}">Rechazada</option><option value="CANCELLED" th:selected="${booking.status.name() == 'CANCELLED'}">Cancelada</option></select><button type="submit" class="table-action">Actualizar estado</button></form>
+                        <form class="reschedule-form" th:if="${booking.status.name() == 'PENDING' or booking.status.name() == 'CONFIRMED'}" th:action="@{/admin/reservas/{id}/horario(id=${booking.id})}" method="post"><input type="date" name="bookingDate" th:value="${booking.bookingDate}" aria-label="Nueva fecha" required><input type="time" name="startTime" th:value="${booking.startTime}" aria-label="Nueva hora" required><button type="submit" class="table-action">Cambiar horario</button></form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(bookings)}"><span>—</span><h3>Tu agenda está despejada</h3><p>Cuando un cliente solicite una sesión, aparecerá aquí para que puedas gestionarla.</p></div>
+    </section>
+    <section class="dashboard-panel clients-panel">
+        <div class="panel-heading admin-panel-heading"><div><h2>Clientes registrados<span>.</span></h2><p>Personas que han creado una cuenta para solicitar sesiones.</p></div></div>
+        <div class="clients-grid" th:if="${!#lists.isEmpty(clients)}">
+            <article class="client-card" th:each="client : ${clients}"><span class="client-initial" th:text="${#strings.substring(client.fullName, 0, 1).toUpperCase()}">D</span><div><strong th:text="${client.fullName}">Nombre</strong><span th:text="${client.email}">correo</span><small th:if="${client.phone != null}" th:text="${client.phone}">teléfono</small></div></article>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(clients)}"><span>—</span><h3>Aún no hay clientes</h3><p>Los clientes aparecerán aquí después de crear su cuenta.</p></div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

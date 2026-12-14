@@ -1,0 +1,14 @@
+package com.davidleon.repository;
+
+import com.davidleon.model.AppUser;
+import com.davidleon.model.UserRole;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.List;
+import java.util.Optional;
+
+public interface AppUserRepository extends JpaRepository<AppUser, Long> {
+    Optional<AppUser> findByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCase(String email);
+    List<AppUser> findByRoleOrderByCreatedAtDesc(UserRole role);
+    long countByRole(UserRole role);
+}
